@@ -16,6 +16,7 @@ export default defineConfig({
   },
   preview: {
     host: "0.0.0.0",
+    allowedHosts: ["frontend-production-579a1802.up.railway.app"],
     port: Number(process.env.PORT ?? 4173),
     strictPort: true,
   },
