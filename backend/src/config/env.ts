@@ -57,10 +57,14 @@ export const corsOrigins = env.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
 
+// Railway-generated frontend and API domains are cross-site. Production auth
+// cookies must therefore opt into cross-site requests; Secure remains enabled.
+const cookieSameSite: "lax" | "none" = isProduction ? "none" : "lax";
+
 export const authCookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: "lax" as const,
+  sameSite: cookieSameSite,
   path: "/",
 } as const;
 
@@ -69,7 +73,7 @@ export const authCookieOptions = {
 export const csrfCookieOptions = {
   httpOnly: false,
   secure: isProduction,
-  sameSite: "lax" as const,
+  sameSite: cookieSameSite,
   path: "/",
 } as const;
 

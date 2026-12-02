@@ -147,7 +147,8 @@ async function main() {
   const csrfSetCookie = setCookieLog.filter((c) => c.startsWith(`${CSRF_COOKIE}=`));
   const csrfHeader = csrfSetCookie.at(-1) ?? "";
   cek("cookie CSRF TIDAK HttpOnly (dapat dibaca frontend)", !/httponly/i.test(csrfHeader), csrfHeader);
-  cek("cookie CSRF SameSite=Lax", /samesite=lax/i.test(csrfHeader), csrfHeader);
+  const sameSiteExpected = process.env.NODE_ENV === "production" ? /samesite=none/i : /samesite=lax/i;
+  cek(`cookie CSRF SameSite=${process.env.NODE_ENV === "production" ? "None" : "Lax"}`, sameSiteExpected.test(csrfHeader), csrfHeader);
 
   // --------------------------------------------------- [2] Penolakan tanpa CSRF
   console.log("\n[2] Penolakan request tanpa token CSRF valid");
@@ -199,7 +200,7 @@ async function main() {
 
   const authSetCookie = setCookieLog.filter((c) => c.startsWith(`${AUTH_COOKIE}=`)).at(-1) ?? "";
   cek("cookie sesi HttpOnly", /httponly/i.test(authSetCookie), authSetCookie);
-  cek("cookie sesi SameSite=Lax", /samesite=lax/i.test(authSetCookie), authSetCookie);
+  cek(`cookie sesi SameSite=${process.env.NODE_ENV === "production" ? "None" : "Lax"}`, sameSiteExpected.test(authSetCookie), authSetCookie);
   cek("cookie sesi tidak Secure di development", !/;\s*secure/i.test(authSetCookie), authSetCookie);
   cek("cookie sesi memiliki Path=/", /path=\//i.test(authSetCookie), authSetCookie);
 
